@@ -1,4 +1,4 @@
-import type { CompanyProfile } from "@/types/company";
+import type { CompanyProfile, CompanyResearchSupplement } from "@/types/company";
 import type { CompanyFinancials } from "@/types/financial";
 
 export type CompanySearchResult = {
@@ -9,5 +9,6 @@ export type CompanySearchResult = {
 export interface MarketDataProvider {
   getCompanyBySymbol(symbol: string): Promise<CompanyProfile | null>;
   getFinancialsBySymbol(symbol: string): Promise<CompanyFinancials | null>;
+  getResearchSupplementBySymbol(symbol: string): Promise<CompanyResearchSupplement | null>;
   searchCompanies(query: string): Promise<CompanySearchResult[]>;
 }

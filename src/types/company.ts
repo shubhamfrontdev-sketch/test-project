@@ -31,3 +31,22 @@ export type CompanyProfile = {
   primarySecurity: Security;
   priceSnapshot: PriceSnapshot;
 };
+
+export type PriceHistoryPoint = {
+  close: number;
+  date: string;
+  securitySymbol: string;
+};
+
+export type PeerComparisonEntry = {
+  companyName: string;
+  marketCapitalization: number;
+  netProfitMargin: number;
+  roce: number;
+  symbol: string;
+};
+
+export type CompanyResearchSupplement = {
+  peers: PeerComparisonEntry[];
+  priceHistory: PriceHistoryPoint[];
+};

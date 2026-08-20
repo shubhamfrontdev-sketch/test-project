@@ -1,4 +1,4 @@
-import type { CompanyProfile } from "@/types/company";
+import type { CompanyProfile, CompanyResearchSupplement } from "@/types/company";
 import type { CompanyFinancials } from "@/types/financial";
 import type { CompanySearchResult, MarketDataProvider } from "@/lib/market-data/market-data-provider";
 
@@ -11,6 +11,10 @@ export class MarketDataService {
 
   getFinancialsBySymbol(symbol: string): Promise<CompanyFinancials | null> {
     return this.provider.getFinancialsBySymbol(symbol);
+  }
+
+  getResearchSupplementBySymbol(symbol: string): Promise<CompanyResearchSupplement | null> {
+    return this.provider.getResearchSupplementBySymbol(symbol);
   }
 
   searchCompanies(query: string): Promise<CompanySearchResult[]> {

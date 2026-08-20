@@ -1,4 +1,4 @@
-import type { CompanyFinancials, FinancialPeriod, FinancialRecord, ProfitLossMetric, RatioMetric } from "@/types/financial";
+import type { BalanceSheetMetric, CashFlowMetric, CompanyFinancials, FinancialPeriod, FinancialRecord, ProfitLossMetric, RatioMetric } from "@/types/financial";
 
 const importedAt = "2026-08-20T09:15:00.000Z";
 
@@ -48,6 +48,23 @@ function createRatioRecords(periods: FinancialPeriod[], values: Record<RatioMetr
   })));
 }
 
+function createStatementRecords<TMetric extends string>(statementType: "balance-sheet" | "cash-flow", periods: FinancialPeriod[], values: Record<TMetric, number[]>): Array<FinancialRecord & { metric: TMetric }> {
+  return (Object.entries(values) as Array<[TMetric, number[]]>).flatMap(([metric, series]) => series.map((value, index) => ({
+    companyId: "company-tcs",
+    currency: "INR",
+    dataStatus: "reported",
+    importedAt,
+    metric,
+    period: periods[index],
+    providerRecordId: `mock-tcs-${metric}-${periods[index].endDate}`,
+    reportingScope: "consolidated",
+    source: "mock-seed",
+    statementType,
+    unit: "crore",
+    value,
+  })));
+}
+
 export const mockFinancialsBySymbol: Record<string, CompanyFinancials> = {
   TCS: {
     annualProfitLoss: {
@@ -69,6 +86,16 @@ export const mockFinancialsBySymbol: Record<string, CompanyFinancials> = {
         revenue: [71119, 73208, 75024],
       }),
       statementType: "profit-loss",
+    },
+    annualBalanceSheet: {
+      periods: annualPeriods,
+      records: createStatementRecords<BalanceSheetMetric>("balance-sheet", annualPeriods, { borrowings: [8705, 8961, 9150], "cash-and-equivalents": [9194, 12120, 13875], "total-assets": [122938, 145650, 164880], "total-equity": [101945, 122307, 141026] }),
+      statementType: "balance-sheet",
+    },
+    annualCashFlow: {
+      periods: annualPeriods,
+      records: createStatementRecords<CashFlowMetric>("cash-flow", annualPeriods, { "financing-cash-flow": [-18823, -19740, -21920], "free-cash-flow": [40465, 44560, 47880], "investing-cash-flow": [-4440, -4870, -5520], "operating-cash-flow": [44905, 49430, 53400] }),
+      statementType: "cash-flow",
     },
     ratios: {
       periods: annualPeriods,

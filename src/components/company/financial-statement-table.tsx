@@ -1,16 +1,10 @@
-import type { FinancialStatement, ProfitLossMetric } from "@/types/financial";
+import type { FinancialStatement } from "@/types/financial";
 
-const rowLabels: Record<ProfitLossMetric, string> = {
-  expenses: "Expenses",
-  "net-profit": "Net profit",
-  "operating-profit": "Operating profit",
-  revenue: "Revenue",
-};
+export type StatementMetricDescriptor<TMetric extends string> = { key: TMetric; label: string };
 
-const metricOrder: ProfitLossMetric[] = ["revenue", "operating-profit", "expenses", "net-profit"];
-
-type FinancialStatementTableProps = {
-  statement: FinancialStatement;
+type FinancialStatementTableProps<TMetric extends string> = {
+  metrics: readonly StatementMetricDescriptor<TMetric>[];
+  statement: FinancialStatement<TMetric>;
   title: string;
 };
 
@@ -19,7 +13,7 @@ function periodLabel(endDate: string, periodType: "annual" | "quarterly"): strin
   return periodType === "annual" ? `FY ${date.getUTCFullYear()}` : new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" }).format(date);
 }
 
-export function FinancialStatementTable({ statement, title }: FinancialStatementTableProps) {
+export function FinancialStatementTable<TMetric extends string>({ metrics, statement, title }: FinancialStatementTableProps<TMetric>) {
   return (
     <section className="rounded-lg border border-slate-200 bg-white" aria-labelledby={`${title}-heading`}>
       <div className="border-b border-slate-200 px-5 py-4">
@@ -32,8 +26,8 @@ export function FinancialStatementTable({ statement, title }: FinancialStatement
             <tr><th className="px-5 py-3 font-medium">Metric</th>{statement.periods.map((period) => <th className="px-5 py-3 text-right font-medium" key={period.endDate}>{periodLabel(period.endDate, period.periodType)}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-slate-700">
-            {metricOrder.map((metric) => <tr key={metric}><th className="whitespace-nowrap px-5 py-3 font-medium text-slate-950">{rowLabels[metric]}</th>{statement.periods.map((period) => {
-              const record = statement.records.find((item) => item.metric === metric && item.period.endDate === period.endDate);
+            {metrics.map((metric) => <tr key={metric.key}><th className="whitespace-nowrap px-5 py-3 font-medium text-slate-950">{metric.label}</th>{statement.periods.map((period) => {
+              const record = statement.records.find((item) => item.metric === metric.key && item.period.endDate === period.endDate);
               return <td className="px-5 py-3 text-right tabular-nums" key={period.endDate}>{record ? new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(record.value) : "—"}</td>;
             })}</tr>)}
           </tbody>

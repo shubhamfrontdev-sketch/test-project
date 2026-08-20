@@ -10,6 +10,9 @@ export const companyService = {
   getFinancialsBySymbol(symbol: string) {
     return marketDataService.getFinancialsBySymbol(symbol);
   },
+  getResearchSupplementBySymbol(symbol: string) {
+    return marketDataService.getResearchSupplementBySymbol(symbol);
+  },
   search(query: string) {
     return marketDataService.searchCompanies(query);
   },

@@ -28,13 +28,15 @@ export type FinancialRecord = {
 };
 
 export type ProfitLossMetric = "expenses" | "net-profit" | "operating-profit" | "revenue";
+export type BalanceSheetMetric = "borrowings" | "cash-and-equivalents" | "total-assets" | "total-equity";
+export type CashFlowMetric = "financing-cash-flow" | "free-cash-flow" | "investing-cash-flow" | "operating-cash-flow";
 
 export type RatioMetric = "debt-to-equity" | "net-profit-margin" | "roce" | "roe";
 
-export type FinancialStatement = {
+export type FinancialStatement<TMetric extends string> = {
   periods: FinancialPeriod[];
-  records: Array<FinancialRecord & { metric: ProfitLossMetric }>;
-  statementType: "profit-loss";
+  records: Array<FinancialRecord & { metric: TMetric }>;
+  statementType: Exclude<StatementType, "ratio">;
 };
 
 export type RatioSeries = {
@@ -43,7 +45,9 @@ export type RatioSeries = {
 };
 
 export type CompanyFinancials = {
-  annualProfitLoss: FinancialStatement;
-  quarterlyProfitLoss: FinancialStatement;
+  annualBalanceSheet: FinancialStatement<BalanceSheetMetric>;
+  annualCashFlow: FinancialStatement<CashFlowMetric>;
+  annualProfitLoss: FinancialStatement<ProfitLossMetric>;
+  quarterlyProfitLoss: FinancialStatement<ProfitLossMetric>;
   ratios: RatioSeries;
 };
